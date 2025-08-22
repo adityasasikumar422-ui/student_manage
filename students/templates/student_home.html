@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block sidebar %}
+    <a href="#">📘 My Courses</a>
+    <a href="#">📝 Assignments</a>
+    <a href="#">📊 Grades</a>
+    <a href="#">📅 Attendance</a>
+    <a href="#">⚙️ Profile</a>
+{% endblock %}
+
+{% block content %}
+    <h2>Welcome, {{ request.user.username }}</h2>
+    <p>You are logged in as a <strong>Student</strong>.</p>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">My Courses</h5>
+                    <p>View your enrolled courses and schedules.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Assignments</h5>
+                    <p>Check and submit your pending assignments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

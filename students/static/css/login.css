@@ -1,0 +1,19 @@
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.bg-primary {
+    background-color: #007bff !important;
+}
+
+h1, h2, h4 {
+    margin-bottom: 20px;
+}
+
+.login-form {
+    max-width: 400px;
+    margin: auto;
+    padding-top: 50px;
+}

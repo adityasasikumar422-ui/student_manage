@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block sidebar %}
+    <a href="#">📘 Manage Courses</a>
+    <a href="#">📝 Upload Assignments</a>
+    <a href="#">📊 Student Grades</a>
+    <a href="#">📅 Attendance Records</a>
+    <a href="#">⚙️ Profile</a>
+{% endblock %}
+
+{% block content %}
+    <h2>Welcome, {{ request.user.username }}</h2>
+    <p>You are logged in as a <strong>Faculty Member</strong>.</p>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Courses</h5>
+                    <p>Create, edit, and assign courses to students.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Attendance</h5>
+                    <p>Mark and track student attendance.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
