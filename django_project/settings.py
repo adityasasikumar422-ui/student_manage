@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     # 'accounts.apps.AccountsConfig',
+    "widget_tweaks",
 ]
 
 REST_FRAMEWORK = {
@@ -64,7 +65,7 @@ ROOT_URLCONF = 'django_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -156,3 +157,10 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Redirects when @login_required is triggered
+LOGIN_URL = '/login/faculty/'     # or '/login/student/' for student
+LOGIN_REDIRECT_URL = '/faculty/home/'   # after successful login
+LOGOUT_REDIRECT_URL = '/login/faculty/' # where to go after logout

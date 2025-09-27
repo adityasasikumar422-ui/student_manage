@@ -1,8 +1,8 @@
 from django import forms
 from .models import Student
 # from .models import Student, StudentProfile, FacultyProfile
-
-
+from .models import StudentProfile, FacultyProfile
+from .models import CustomUser
 
 class StudentForm(forms.ModelForm):
   send_email = forms.BooleanField(required=False, initial=True, help_text="Send login details to student")
@@ -107,4 +107,268 @@ class FacultyRegistrationForm(UserRegisterForm):
                 designation=self.cleaned_data["designation"],
              )
          return user
+
+class StudentLoginForm(forms.Form):
+    username = forms.CharField(max_length=150)
+    password = forms.CharField(widget=forms.PasswordInput)
+
+
+from .models import Announcement
+
+class AnnouncementForm(forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ["title", "description", "message", "grace_marks"]
+
+class StudentProfileForm(forms.ModelForm):
+    first_name = forms.CharField(required=True)
+    last_name = forms.CharField(required=True)
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = StudentProfile
+        fields = ['first_name', 'last_name', 'email' , 'batch', 'course', 'rank', 'photo', 'date_of_birth', 'address', 'department']
+
+        widgets = {
+            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
+        }
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True, user=None):
+        profile = super().save(commit=False)
+        if user:
+        # Pre-fill user details
+            self.fields['first_name'].initial = user.first_name
+            self.fields['last_name'].initial = user.last_name
+            self.fields['email'].initial = user.email
+        if user:
+            user.first_name = self.cleaned_data['first_name']
+            user.last_name = self.cleaned_data['last_name']
+            user.email = self.cleaned_data['email']
+            if commit:
+                user.save()
+                profile.user = user
+                profile.save()
+        return profile
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)  # store user for name/email sync
+        super(StudentProfileForm, self).__init__(*args, **kwargs)
+
+    # Apply Bootstrap classes
+        for field in self.fields.values():
+            field.widget.attrs.update({'class': 'form-control mb-2'})
+
+    # Pre-fill from user object if available
+        if self.user:
+            self.fields['name'].initial = f"{self.user.first_name} {self.user.last_name}"
+            self.fields['email'].initial = self.user.email
+
+    # ✅ Validations
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+        if not name.strip():
+            raise forms.ValidationError("Name cannot be empty.")
+        return name
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if not email or "@" not in email:
+            raise forms.ValidationError("Enter a valid email address.")
+        return email
+
+    # def clean_rank(self):
+    #     rank = self.cleaned_data.get('rank')
+    #     if rank is not None and rank < 0:
+    #         raise forms.ValidationError("Rank cannot be negative.")
+    #     return rank
+    # def clean_rank(self):
+    #     rank = self.cleaned_data.get('rank')
+    #     if rank is not None:
+    #         rank = int(rank)
+    #     raise forms.ValidationError("Rank must be a number.")
+    #     if rank < 0:
+    #         raise forms.ValidationError("Rank cannot be negative.")
+    #     return rank
+
+
+    # ✅ Correct save method
+    def save(self, commit=True):
+        student_profile = super().save(commit=False)
+
+        if self.user:
+            full_name = self.cleaned_data.get('name').split(" ", 1)
+            self.user.first_name = full_name[0]
+            self.user.last_name = full_name[1] if len(full_name) > 1 else ""
+            self.user.email = self.cleaned_data.get('email')
+            if commit:
+                self.user.save()
+
+        if commit:
+            student_profile.save()
+        return student_profile
+
+class FacultyProfileForm(forms.ModelForm):
+    class Meta:
+        model = FacultyProfile
+        fields = ['first_name', 'last_name', 'email' , 'degree', 'designation', 'specialization', 'photo', 'rank',  'subjects', 
+                 'employee_id', 'date_of_birth']
+widgets = {
+            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
+          }
+
+def __init__(self, *args, **kwargs):
+            user = kwargs.pop('user', None)
+            super().__init__(*args, **kwargs)
+
+def save(self, commit=True, user=None):
+             profile = super().save(commit=False)
+
+             if user:
+         # Pre-fill user details
+                 self.fields['first_name'].initial = user.first_name
+                 self.fields['last_name'].initial = user.last_name
+                 self.fields['email'].initial = user.email
+             if user:
+                 user.first_name = self.cleaned_data['first_name']
+                 user.last_name = self.cleaned_data['last_name']
+                 user.email = self.cleaned_data['email']
+             if commit:
+                 user.save()
+                 profile.user = user
+                 profile.save()
+             return profile
+
+
+#         # Apply classes
+#         for field in self.fields.values():
+#             field.widget.attrs.update({'class': 'form-control mb-2'})
+
+#         if user:
+#             self.fields['name'].initial = f"{user.first_name} {user.last_name}"
+#             self.fields['email'].initial = user.email
+
+#             def save(self, commit=True, user=None):
+#                 faculty_profile = super().save(commit=False)
+
+#             if user:
+#                 full_name = self.cleaned_data.get('name').split(" ", 1)
+#                 user.first_name = full_name[0]
+#                 user.last_name = full_name[1] if len(full_name) > 1 else ""
+#                 user.email = self.cleaned_data.get('email')
+
+#         if commit:
+#             user.save()
+
+# if commit:
+#     faculty_profile.save()
+#     return faculty_profile
+
+def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)  # store user
+        super().__init__(*args, **kwargs)
+
+        # Apply Bootstrap classes
+        for field in self.fields.values():
+            field.widget.attrs.update({'class': 'form-control mb-2'})
+
+        if self.user:
+            self.fields['name'].initial = f"{self.user.first_name} {self.user.last_name}"
+            self.fields['email'].initial = self.user.email
+
+    # ✅ Validations
+def clean_name(self):
+        name = self.cleaned_data.get('name')
+        if not name.strip():
+            raise forms.ValidationError("Name cannot be empty.")
+        return name
+
+def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if not email or "@" not in email:
+            raise forms.ValidationError("Enter a valid email address.")
+        return email
+
+def clean_rank(self):
+        rank = self.cleaned_data.get('rank')
+        if rank is not None and rank < 0:
+            raise forms.ValidationError("Rank cannot be negative.")
+        return rank
+
+    # ✅ Correct save method
+def save(self, commit=True):
+        faculty_profile = super().save(commit=False)
+
+        if self.user:
+            full_name = self.cleaned_data.get('name').split(" ", 1)
+            self.user.first_name = full_name[0]
+            self.user.last_name = full_name[1] if len(full_name) > 1 else ""
+            self.user.email = self.cleaned_data.get('email')
+            if commit:
+                self.user.save()
+
+        if commit:
+            faculty_profile.save()
+        return faculty_profile
+
+from .models import MedicalReport
+
+class MedicalReportForm(forms.ModelForm):
+    class Meta:
+        model = MedicalReport
+        fields = ['title', 'file']
+
+from .models import Course
+
+class CourseForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = ['course_code', 'course_name']
+
+from .models import Subject
+class SubjectForm(forms.ModelForm):
+    class Meta:
+        model = Subject
+        fields = ["student", "name", "subject_type"]
+        widgets = {
+            "student": forms.Select(attrs={"class": "form-control"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "subject_type": forms.Select(attrs={"class": "form-control"}),
+        }
+from .models import Course, StudentDepartment
+
+class StudentDepartmentForm(forms.ModelForm):
+    class Meta:
+        model = StudentDepartment
+        fields = ["department"]
+
+from .models import Attendance
+class AttendanceForm(forms.ModelForm):
+    class Meta:
+        model = Attendance
+        fields = ['student_name', 'date', 'status']
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'student_name': forms.TextInput(attrs={'placeholder': 'Enter Student Name', 'class': 'form-control'}),
+            'status': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+from .models import AcademicPerformance
+
+class AcademicPerformanceForm(forms.ModelForm):
+    class Meta:
+        model = AcademicPerformance
+        fields = ["academic_marks", "extracurricular_marks", "cocurricular_marks", "grace_marks"]
+
+from .models import AttendanceTracker
+
+class AttendanceTrackerForm(forms.ModelForm):
+    class Meta:
+        model = AttendanceTracker
+        fields = ["student", "subject", "date", "status"]
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}),
+        }
 

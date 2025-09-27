@@ -1,36 +1,124 @@
 {% extends "base.html" %}
 
-{% block title %}Student Dashboard{% endblock %}
-
-{% block sidebar %}
-    <a href="#">📘 My Courses</a>
-    <a href="#">📝 Assignments</a>
-    <a href="#">📊 Grades</a>
-    <a href="#">📅 Attendance</a>
-    <a href="#">⚙️ Profile</a>
-{% endblock %}
-
 {% block content %}
-    <h2>Welcome, {{ request.user.username }}</h2>
-    <p>You are logged in as a <strong>Student</strong>.</p>
 
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card shadow-sm mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">My Courses</h5>
-                    <p>View your enrolled courses and schedules.</p>
-                </div>
-            </div>
+<div class="p-4">
+  <h2>Welcome, {{ request.user.username }}</h2>
+  <p>You are logged in as a <strong>Student</strong>.</p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="card-title">My Courses</h5>
+          <p>View your enrolled courses and schedules.</p>
         </div>
-        
-        <div class="col-md-6">
-            <div class="card shadow-sm mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Assignments</h5>
-                    <p>Check and submit your pending assignments.</p>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+    
+    <div class="col-md-6">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Assignments</h5>
+          <p>Check and submit your pending assignments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-12">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+         📢 <a href="{% url 'announcements' %}" class="text-decoration-none">Announcements</a>
+        </h5>
+        <ul>
+          <!-- announcements go here -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <ul>
+    <li><a href="{% url 'medical_reports' %}">📑 Download Your Medical Reports</a></li>
+</ul>
+
+  <div class="col-md-12">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+         <h5 class="card-title">My Performance</h5>
+        </h5>
+        <ul>
+          <!-- announcements go here -->
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% if section == "dashboard" %}
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <h5 class="card-title">My Courses</h5>
+            <p>View your enrolled courses and schedules.</p>
+            <a href="?section=courses" class="btn btn-primary">Go</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <h5 class="card-title">Subjects</h5>
+            <p>Check the subjects assigned to you.</p>
+            <a href="?section=subjects" class="btn btn-primary">Go</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {% elif section == "courses" %}
+    <h2>📘 My Courses</h2>
+    {% if enrollment %}
+      <p>You are enrolled in: <b>{{ enrollment.course.name }}</b></p>
+      <p>{{ enrollment.course.description }}</p>
+    {% else %}
+      <p>No courses assigned yet.</p>
+    {% endif %}
+
+  {% elif section == "subjects" %}
+    <h2>📚 My Subjects</h2>
+    <ul>
+      {% for subject in subjects %}
+        <li>{{ subject.name }} (Faculty: {{ subject.faculty.username }})</li>
+      {% empty %}
+        <li>No subjects assigned yet.</li>
+      {% endfor %}
+    </ul>
+
+  {% elif section == "assignments" %}
+    <h2>📝 Assignments</h2>
+    <p>Assignments section coming soon...</p>
+
+  {% elif section == "grades" %}
+    <h2>📊 Grades</h2>
+    <p>Your grades will appear here.</p>
+
+  {% elif section == "attendance" %}
+    <h2>📅 Attendance</h2>
+    <p>Your attendance details will appear here.</p>
+
+  {% elif section == "profile" %}
+    <h2>⚙️ Profile</h2>
+    <p><b>Username:</b> {{ request.user.username }}</p>
+    <p><b>Email:</b> {{ request.user.email }}</p>
+    <p><b>Role:</b> Student</p>
+    <li>
+      <a href="{% url 'student_profile' %}">
+          <i class="icon"></i> Profile
+      </a>
+    </li>
+  {% endif %}   {# ✅ close the if-elif chain properly #}
+
+</div>
+
 {% endblock %}

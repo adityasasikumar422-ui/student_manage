@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>⚙️ Faculty Profile</h2>
+    <p>Manage your details and update account settings here.</p>
+
+        <div class="card p-3 mb-4">
+        {% if profile.photo %}
+            <img src="{{ profile.photo.url }}" alt="Faculty Photo" width="150" height="150" class="rounded mb-3">
+        {% else %}
+            <img src="{% static 'images/default_faculty.png' %}" alt="No Photo" width="150" height="150" class="rounded mb-3">
+        {% endif %}
+    </div>
+
+
+
+    <!-- <img src=" {% if profile.photo  %}"{{ profile.photo.url }}" {% else %} " " {% endif %} alt="Faculty Photo" width="150" height="150"> -->
+    <p><b>Name:</b> {{ profile.first_name }} {{ profile.last_name }}</p>
+    <p><strong>Email:</strong> {{ profile.email }}</p>
+    <p><b>Username:</b> {{ request.user.username }}</p>
+    <!-- <p><b>Faculty ID:</b> {{ profile.faculty_id }}</p> -->
+    <p><b>Employee ID:</b> {{ profile.employee_id }}</p>
+    <p><b>Department:</b> {{ profile.department }}</p>
+    <p><b>Designation:</b> {{ profile.designation }}</p>
+    <p><b>Degree:</b> {{ profile.degree }}</p>
+    <p><b>Rank:</b> {{ profile.rank }}</p>
+    <p><b>Date Of Birth:</b> {{ profile.date_of_birth }}</p>
+    <!-- <p><b>Subjects:</b> Computer science with AI/ML</p> -->
+    <p><b>Subjects:</b> {{ profile.subjects }}</p>
+
+    <!-- <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label"></strong>Full Name </label>
+            <input type="text" class="form-control" value="Dr. Faculty Name" name="name">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" value="faculty@example.com" name="email">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Department</label>
+            <input type="text" class="form-control" value="Computer Science" name="department">
+        </div> -->
+
+        <!-- <button type="submit" class="btn btn-primary">Update Profile</button> -->
+             <!-- Editable form -->
+    <h4>Edit Profile</h4>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Update Profile</button>
+    </form>
+</div>
+    
+    <a href="{% url 'edit_faculty_profile' %}" class="btn btn-primary mt-3">Edit Profile</a>
+    </div>
+</div>
+
+{% endblock %}

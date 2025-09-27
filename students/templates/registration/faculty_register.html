@@ -12,9 +12,9 @@
     </form>
 </body>
 </html> -->
-
+{% load widget_tweaks %}
 {% load static %}
-
+{% csrf_token %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -79,7 +79,7 @@
                     </form>
                 </div>
                 <div class="card-footer text-center">
-                    Already registered? <a href="{% url 'login' %}">Login here</a>
+                    Already registered? <a href="{% url 'faculty_login' %}">Login here</a>
                 </div>
             </div>
         </div>

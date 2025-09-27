@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📅 Attendance Tracker</h2>
+  <form method="POST" class="card p-3 shadow-sm mb-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Save Attendance</button>
+  </form>
+
+  <h3>Attendance Records</h3>
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Student</th>
+        <th>Subject</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.student.user.username }}</td>
+        <td>{{ record.subject.course.course_name }}</td>
+        <td>{{ record.date }}</td>
+        <td>
+          {% if record.status == "Present" %}
+            <span class="badge bg-success">Present</span>
+          {% elif record.status == "Absent" %}
+            <span class="badge bg-danger">Absent</span>
+          {% else %}
+            <span class="badge bg-warning">Leave</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="text-center">No records yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

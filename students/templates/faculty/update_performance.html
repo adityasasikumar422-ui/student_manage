@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Update Performance for {{ student.user.username }}</h2>
+  <form method="POST" class="card p-3 shadow-sm">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-success">Save</button>
+  </form>
+  <hr>
+  <h4>Current Total Score: {{ performance.total_score }}</h4>
+</div>
+{% endblock %}

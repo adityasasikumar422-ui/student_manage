@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>✏️ Edit Faculty Profile</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label"></strong>Full Name </label>
+            <input type="text" class="form-control" value="Dr. Faculty Name" name="name">
+            {{ form.name.label_tag }}  
+            {{ form.name }}  
+            {{ form.name.errors }}
+        </div>
+        <div class="mb-3">
+            {{ form.email.label_tag }}  
+            {{ form.email }}  
+            {{ form.email.errors }}
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" value="faculty@example.com" name="email">
+        </div>
+        <div class="mb-3">
+            {{ form.Department.label_tag }}  
+            {{ form.Department }}  
+            {{ form.Department.errors }}
+            <label class="form-label">Department</label>
+            <input type="text" class="form-control" value="Computer Science" name="department">
+        </div>
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{% url 'faculty_profile' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

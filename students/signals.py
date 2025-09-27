@@ -11,3 +11,13 @@ def create_user_profile(sender, instance, created, **kwargs):
             StudentProfile.objects.create(user=instance)
         elif instance.is_faculty:
             FacultyProfile.objects.create(user=instance)
+
+# students/views.py
+from django.shortcuts import redirect
+
+def redirect_home(request):
+    if request.user.role == "faculty":
+        return redirect("faculty_home")
+    elif request.user.role == "student":
+        return redirect("student_home")
+    return redirect("index")

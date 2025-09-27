@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h2>Your Medical Reports</h2>
+
+<!-- General download link -->
+<ul>
+    <li>
+        <a href="{% url 'medical_reports' %}">📑 Download Your Medical Reports</a>
+    </li>
+</ul>
+
+<!-- Individual reports -->
+<ul>
+    {% for report in reports %}
+        <li>
+            {{ report.title }} - 
+            <a href="{{ report.file.url }}" download>Download</a>
+        </li>
+    {% empty %}
+        <li>No medical reports available.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

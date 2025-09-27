@@ -1,0 +1,10 @@
+<h2>Student Profile</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+</form>
+
+{% if profile.photo %}
+    <img src="{{ profile.photo.url }}" alt="Student Photo" width="150">
+{% endif %}

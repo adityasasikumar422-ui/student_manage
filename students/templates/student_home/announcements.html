@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📢 Announcements</h2>
+  <ul class="list-group">
+    {% for ann in announcements %}
+      <li class="list-group-item">
+        <h5>{{ ann.title }}</h5>
+        <p>{{ ann.message }}</p>
+        <small class="text-muted">Posted on {{ ann.date_posted|date:"M d, Y H:i" }}</small><br>
+        {% if ann.grace_marks > 0 %}
+          <span class="badge bg-success">🎓 Grace Marks: {{ ann.grace_marks }}</span>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item">No announcements available.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

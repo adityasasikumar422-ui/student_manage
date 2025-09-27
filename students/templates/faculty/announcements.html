@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📢 Post Announcement</h2>
+  <form method="POST" class="card p-3 shadow-sm">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Post</button>
+  </form>
+
+  <hr>
+  <h3>Your Announcements</h3>
+  <ul class="list-group">
+    {% for ann in announcements %}
+      <li class="list-group-item">
+        <b>{{ ann.title }}</b> <small class="text-muted">{{ ann.date_posted|date:"M d, Y H:i" }}</small>
+        <p>{{ ann.message }}</p>
+        {% if ann.grace_marks > 0 %}
+          <span class="badge bg-info">Grace Marks: {{ ann.grace_marks }}</span>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item">No announcements yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

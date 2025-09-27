@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📊 My Attendance</h2>
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Subject</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.subject.course.course_name }}</td>
+        <td>{{ record.date }}</td>
+        <td>
+          {% if record.status == "Present" %}
+            <span class="badge bg-success">Present</span>
+          {% elif record.status == "Absent" %}
+            <span class="badge bg-danger">Absent</span>
+          {% else %}
+            <span class="badge bg-warning">Leave</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3" class="text-center">No attendance records yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

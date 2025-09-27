@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>📅 Attendance</h2>
+    <table class="table table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Subject</th>
+                <th>Classes Attended</th>
+                <th>Total Classes</th>
+                <th>Percentage</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Data Structures</td>
+                <td>18</td>
+                <td>20</td>
+                <td>90%</td>
+            </tr>
+            <tr>
+                <td>Calculus</td>
+                <td>15</td>
+                <td>20</td>
+                <td>75%</td>
+            </tr>
+        </tbody>
+    </table>
+    <h2>Your Attendance</h2>
+<table>
+  <tr><th>Date</th><th>Faculty</th><th>Status</th></tr>
+  {% for r in records %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.faculty.user.get_full_name }}</td>
+      <td>{{ r.status }}</td>
+    </tr>
+  {% endfor %}
+</table>
+
+<a href="{% url 'download_attendance' %}">Download Excel</a>
+</div>
+{% endblock %}

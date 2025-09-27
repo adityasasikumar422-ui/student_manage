@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>⚙️ My Profile</h2>
+    <p>Manage your student details here.</p>
+    <div class="card p-3 shadow-sm mt-3">
+        <img src= {% if profile.photo  %}"{{ profile.photo.url }}" {% else %} " " {% endif %} alt="Student Photo" width="150" height="150">
+        <!-- <p><b>Name:</b> {{ profile.first_name }} {{ profile.last_name }}</p> -->
+        <!-- <p><b>Name:</b> {{ form.name }}</p> -->
+        <p><b>Name:</b> {{ profile.first_name }} {{ profile.last_name }}</p>
+        <!-- <p><b>Name:</b> {{ request.user.get_full_name }}</p> -->
+        <p><strong>Username:</strong> {{ request.user.username }}</p>
+        <p><strong>Email:</strong> {{ profile.email }}</p>
+        <p><strong>Role:</strong> Student</p
+        <p><strong>Enrolled Since:</strong> Jan 2025</p>
+        <p><b>Department:</b> {{ profile.department }}</p>
+        <p><b>Course:</b> {{ profile.course }}</p>
+        <p><b>Batch:</b> {{ profile.batch }}</p>
+        <p><b>Rank:</b> {{ profile.rank }}</p>
+        <p><b>Date of Birth:</b> {{ profile.date_of_birth }}</p>
+        <p><b>Address:</b> {{ profile.address }}</p>
+        <!-- <p><b>Photo:</b> {{ profile.photo }}</p> -->
+
+    <a href="{% url 'edit_student_profile' %}" class="btn btn-primary mt-3">Edit Profile</a>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📘 Available Subjects</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Subject</th>
+        <th>Type</th>
+        <th>Faculty</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subject in subjects %}
+      <tr>
+        <td>{{ subject.code }}</td>
+        <td>{{ subject.name }}</td>
+        <td>{% if subject.is_elective %}Elective{% else %}Core{% endif %}</td>
+        <td>{{ subject.faculty.username }}</td>
+        <td>
+          {% if subject in enrolled %}
+          <a href="{% url 'remove_subject' subject.id %}" class="btn btn-danger btn-sm">Remove</a>
+          {% else %}
+          <a href="{% url 'add_subject' subject.id %}" class="btn btn-success btn-sm">Add</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No subjects available.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

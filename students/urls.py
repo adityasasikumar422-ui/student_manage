@@ -1,17 +1,20 @@
 from django.urls import path
 from . import views
 from django.contrib.auth.views import LogoutView
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
-  path('login/', views.user_login, name="login"),
+  path('', views.user_login, name="login"),
   # path('logout/', views.user_logout, name='logout'),
-  path('logout/', LogoutView.as_view(next_page='/'), name='logout'),
+  # path('logout/', LogoutView.as_view(next_page='/'), name='logout'),
+  path('logout/', views.logout_view, name='logout'),
   path('forgot-password/', views.forgot_password, name='forgot_password'),
   path('index', views.index, name='index'),
   path('<int:id>', views.view_student, name='view_student'),
   path('add/', views.add, name='add'),
-  path('edit/<int:id>/', views.edit, name='edit'),
-  path('delete/<int:id>/', views.delete, name='delete'),
+  # path('edit/<int:id>/', views.edit, name='edit'),
+  # path('delete/<int:id>/', views.delete, name='delete'),
   path('hello_world/', views.HelloWorld.as_view(), name='hello'),
   path('login_api/', views.LoginApiView.as_view(), name='login_api'),
   path('login/student/', views.student_login, name='student_login'),
@@ -20,9 +23,50 @@ urlpatterns = [
   # path("login/faculty/", views.faculty_login, name="faculty_login"),
   path("register/student/", views.student_register, name="student_register"),
   path("register/faculty/", views.faculty_register, name="faculty_register"),
-  path('student/home/', views.student_home, name='student_home'),
+  path("student/home/", views.student_home, name="student_home"),
   path('faculty/home/', views.faculty_home, name='faculty_home'),
   path('redirect-home/', views.redirect_home, name='redirect_home'),
-  
+  path("students/", views.student_list, name="student_list"),
+  path("faculty/", views.faculty_list, name="faculty_list"),
+  path("my-courses/", views.my_courses, name="my_courses"),
+  path("my-subjects/", views.my_subjects, name="my_subjects"),
+  path("assignments/", views.assignments, name="assignments"),
+  path("grades/", views.grades, name="grades"),
+  path("attendance/", views.attendance, name="attendance"),
+  path("profile/", views.profile, name="profile"),
+  path('profile/edit/', views.edit_student_profile, name='edit_student_profile'),
+  path('faculty/profile/edit/', views.edit_faculty_profile, name='edit_faculty_profile'),
+  path("attendance/bulk-upload/", views.bulk_upload_attendance, name="bulk_upload_attendance"),
+  path('faculty/manage-courses/', views.manage_courses, name='manage_courses'),
+  # path('add/', views.add_course, name="add_course"),
+  path('edit/<int:pk>/', views.edit_course, name="edit_course"),
+  path('delete/<int:pk>/', views.delete_course, name="delete_course"),
+  path('faculty/upload-assignments/', views.upload_assignments, name='upload_assignments'),
+  path('faculty/student-grades/', views.student_grades, name='student_grades'),
+  path('faculty/attendance-records/', views.attendance_records, name='attendance_records'),
+  path('faculty/profile/', views.faculty_profile, name='faculty_profile'),
+  path("add-course/", views.add_course, name="add_course"),
+  # path("student/profile/", views.student_profile, name="student_profile"),
+  path("download/", views.download_attendance, name="download_attendance"),
+  path('medical-reports/', views.student_medical_reports, name='medical_reports'),
+  path("courses/enroll/<int:course_id>/", views.enroll_course, name="enroll_course"),
+  path("my-enrolled-courses/", views.my_enrolled_courses, name="my_enrolled_courses"),
+  path("add-subject/", views.add_subject, name="add_subject"),
+  path("my-subjects/", views.student_subjects, name="student_subjects"),
+  path("enrolled_subjects/", views.enrolled_subjects, name="enrolled_subjects"),
+  path("add_subject/<int:subject_id>/", views.add_subject, name="add_subject"),
+  path("remove_subject/<int:subject_id>/", views.remove_subject, name="remove_subject"),
+  path("faculty/grades/add/", views.add_grade, name="add_grade"),
+  path("faculty/grades/edit/<int:grade_id>/", views.edit_grade, name="edit_grade"),
+  path("student/choose-department/", views.choose_department, name="choose_department"),
+  path("faculty/announcements/", views.announcement, name="announcements"),
+  path("student/announcements/", views.student_announcements, name="student_announcements"),
+  # path("faculty/performance/<int:student_id>/", views.update_performance, name="update_performance"),
+  path("faculty/performance/", views.update_performance, name="update_performance"),
+  path("student/performance/", views.student_performance, name="student_performance"),
+  path("faculty/attendance-tracker/", views.faculty_attendance_tracker, name="faculty_attendance_tracker"),
+  path("student/attendance/", views.student_attendance, name="student_attendance"),
 
-]
+  
+]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+

@@ -17,3 +17,9 @@ class StudentsConfig(AppConfig):
 
 #     def ready(self):
 #         import accounts.signals # This will connect the signal
+class StudentsConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'students'
+
+    def ready(self):
+        import students.signals

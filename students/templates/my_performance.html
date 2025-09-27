@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📊 Academic Performance</h2>
+  {% if performance %}
+    <ul class="list-group">
+      <li class="list-group-item">Academics: {{ performance.academic_marks }}</li>
+      <li class="list-group-item">Extra-Curricular: {{ performance.extracurricular_marks }}</li>
+      <li class="list-group-item">Co-Curricular: {{ performance.cocurricular_marks }}</li>
+      <li class="list-group-item">Grace Marks: {{ performance.grace_marks }}</li>
+      <li class="list-group-item"><b>Total Score: {{ performance.total_score }}</b></li>
+    </ul>
+  {% else %}
+    <p>No performance record available yet.</p>
+  {% endif %}
+  {% for subject in core_subjects %}
+    <li>
+        {{ subject.name }} - 
+        <a href="{% url 'performance' subject.id %}">View Performance</a>
+    </li>
+{% endfor %}
+
+{% for subject in elective_subjects %}
+    <li>
+        {{ subject.name }} - 
+        <a href="{% url 'performance' subject.id %}">View Performance</a>
+    </li>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>📚 My Subjects</h2>
+        <a href="{% url 'enrolled_subjects' %}" class="btn btn-primary">
+      ➕ Enroll Subjects
+    </a>
+  </div>
+
+
+    <h4>Core Subjects</h4>
+    <ul>
+        {% for subject in core_subjects %}
+            <li>{{ subject.name }} (Faculty: {{ subject.faculty.username }})</li>
+        {% empty %}
+            <li>No core subjects assigned yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h4 class="mt-3">Elective Subjects</h4>
+    <ul>
+        {% for subject in elective_subjects %}
+            <li>{{ subject.name }} (Faculty: {{ subject.faculty.username }})</li>
+        {% empty %}
+            <li>No electives chosen yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h4 class="mt-4">All Subjects (Table View)</h4>
+    <table class="table table-bordered mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Subject</th>
+                <th>Type</th>
+                <th>Code</th>
+                <th>Faculty</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in core_subjects %}
+                <tr>
+                    <td>{{ subject.name }}</td>
+                    <td>{{ subject.get_subject_type_display }}</td>
+                </tr>
+            {% endfor %}
+            {% for subject in elective_subjects %}
+                <tr>
+                    <td>{{ subject.name }}</td>
+                    <td>{{ subject.code }}</td>
+                    <td>{{ subject.faculty.username }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No subjects assigned yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

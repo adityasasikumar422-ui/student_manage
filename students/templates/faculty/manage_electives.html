@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>📚 Manage Elective Subjects</h2>
+    <table class="table table-bordered mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Students Enrolled</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td>{{ subject.name }}</td>
+                <td>{{ subject.code }}</td>
+                <td>{{ subject.studentsubjectenrollment_set.count }}</td>
+                <td>
+                    <!-- Example: assign to student id=2, remove from student id=2 -->
+                    <a href="{% url 'assign_elective' subject.id 2 %}" class="btn btn-success btn-sm">Assign to Student 2</a>
+                    <a href="{% url 'remove_elective' subject.id 2 %}" class="btn btn-danger btn-sm">Remove</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center">No elective subjects found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<h2>Faculty List</h2>
+<table border="1" cellpadding="5">
+  <tr>
+    <th>Username</th>
+    <th>Email</th>
+  </tr>
+  {% for teacher in faculty %}
+  <tr>
+    <td>{{ teacher.username }}</td>
+    <td>{{ teacher.email }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="2">No faculty found.</td></tr>
+  {% endfor %}
+</table>

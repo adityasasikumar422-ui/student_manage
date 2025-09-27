@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>✏️ Edit Grade</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label>Student</label>
+      <select name="student" class="form-control" required>
+        {% for student in students %}
+        <option value="{{ student.id }}" {% if grade.student.id == student.id %}selected{% endif %}>
+          {{ student.username }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Course</label>
+      <select name="course" class="form-control" required>
+        {% for course in courses %}
+        <option value="{{ course.id }}" {% if grade.course.id == course.id %}selected{% endif %}>
+          {{ course.course_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Grade</label>
+      <input type="text" name="grade" class="form-control" value="{{ grade.grade }}" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a href="{% url 'student_grades' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
