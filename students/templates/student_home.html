@@ -19,7 +19,7 @@
     <div class="col-md-6">
       <div class="card shadow-sm mb-3">
         <div class="card-body">
-          <h5 class="card-title">Assignments</h5>
+        <h5><a href="{% url 'assignments' %}" class="card-title">Assignments</h5></a>
           <p>Check and submit your pending assignments.</p>
         </div>
       </div>
@@ -53,6 +53,7 @@
       </div>
     </div>
   </div>
+  
   {% if section == "dashboard" %}
     <div class="row">
       <div class="col-md-6">

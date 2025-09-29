@@ -19,6 +19,7 @@ urlpatterns = [
   path('login_api/', views.LoginApiView.as_view(), name='login_api'),
   path('login/student/', views.student_login, name='student_login'),
   path('login/faculty/', views.faculty_login, name='faculty_login'),
+  path("faculty/list/", views.student_list, name="student_list"),
   # path("login/student/", views.student_login, name="student_login"),
   # path("login/faculty/", views.faculty_login, name="faculty_login"),
   path("register/student/", views.student_register, name="student_register"),

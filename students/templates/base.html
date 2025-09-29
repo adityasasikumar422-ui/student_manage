@@ -41,6 +41,7 @@
         {% if request.user.is_student %}
         <h5 class="mb-3">Student Menu</h5>
         <ul class="nav flex-column">
+        <a href="{% url 'student_home' %}">HOME</a>
         <li class="nav-item"><a class="nav-link" href="{% url 'my_courses' %}">📘 My Courses</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'my_subjects' %}">📚 Subjects</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'assignments' %}">📝 Assignments</a></li>

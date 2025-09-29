@@ -49,64 +49,95 @@ class Meta:
 # # Student Registration Form
 # # ---------------------------
 class StudentRegistrationForm(UserRegisterForm):
-    roll_number = forms.CharField(max_length=10, required=True)
-    course = forms.CharField(max_length=100, required=True)
-    student_number = forms.IntegerField(required=True)
-    field_of_study = forms.CharField(max_length=50, required=True)
-    gpa = forms.FloatField(required=False)
+    # roll_number = forms.CharField(max_length=10, required=True)
+    # course = forms.CharField(max_length=100, required=True)
+    # student_number = forms.IntegerField(required=True)
+    # field_of_study = forms.CharField(max_length=50, required=True)
+    # gpa = forms.FloatField(required=False)
 
     class Meta(UserRegisterForm.Meta):
          model = CustomUser
          fields = UserRegisterForm.Meta.fields  # username, email, password1, password2
 
-    def save(self, commit=True):
-         user = super().save(commit=False)
-         user.is_student = True   # assuming your CustomUser has this flag
-         if commit:
-             user.save()
+def save(self, commit=True):
+    user = super().save(commit=False)
+    user.is_student = True   # assuming your CustomUser has this flag
+    if commit:
+        user.save()
              # create student & student profile
-             student = Student.objects.create(
-                 student_number=self.cleaned_data["student_number"],
-                 first_name=user.username,  # you can extend to take from form
-                 last_name="",
-                 email=self.cleaned_data["email"],
-                 field_of_study=self.cleaned_data["field_of_study"],
-                 gpa=self.cleaned_data.get("gpa", 0.0),
-             )
-             StudentProfile.objects.create(
-                 user=user,
-                 student=student,
-                 roll_number=self.cleaned_data["roll_number"],
-                 course=self.cleaned_data["course"],
-             )
-         return user
+        student = Student.objects.create(
+        user=user,
+        roll_no=self.cleaned_data["roll_no"],
+        course=self.cleaned_data["course"],
+        year=self.cleaned_data["year"]
+        )
+    return user
+
+
+        #          student_number=self.cleaned_data["student_number"],
+        #          first_name=user.username,  # you can extend to take from form
+        #          last_name="",
+        #          email=self.cleaned_data["email"],
+        #          field_of_study=self.cleaned_data["field_of_study"],
+        #          gpa=self.cleaned_data.get("gpa", 0.0),
+        #      )
+        #      StudentProfile.objects.create(
+        #          user=user,
+        #          student=student,
+        #          roll_number=self.cleaned_data["roll_number"],
+        #          course=self.cleaned_data["course"],
+        #      )
 
 
 # # ---------------------------
 # # Faculty Registration Form
 # # ---------------------------
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+
 class FacultyRegistrationForm(UserRegisterForm):
-     faculty_id = forms.CharField(max_length=20, required=True)
-     department = forms.CharField(max_length=100, required=True)
-     designation = forms.CharField(max_length=50, required=True)
+    # password = forms.CharField(widget=forms.PasswordInput, min_length=8)
+    # confirm_password = forms.CharField(widget=forms.PasswordInput)
+    #  faculty_id = forms.CharField(max_length=20, required=True)
+    #  department = forms.CharField(max_length=100, required=True)
+    #  designation = forms.CharField(max_length=50, required=True)
 
-     class Meta(UserRegisterForm.Meta):
-         model = CustomUser
-         fields = UserRegisterForm.Meta.fields
+    class Meta(UserRegisterForm.Meta):
+            model = CustomUser
+            # fields = ["username", "email", "password"]
+        #  fields = UserRegisterForm.Meta.fields
+            fields = ["username", "email", "password1", "password2"]
 
-     def save(self, commit=True):
-         user = super().save(commit=False)
-         user.is_faculty = True   # assuming CustomUser has this flag
-         if commit:
-             user.save()
-             # create faculty profile
-             FacultyProfile.objects.create(
-                user=user,
-                faculty_id=self.cleaned_data["faculty_id"],
-                department=self.cleaned_data["department"],
-                designation=self.cleaned_data["designation"],
-             )
-         return user
+    #  def save(self, commit=True):
+    #      user = super().save(commit=False)
+    #      user.is_faculty = True   # assuming CustomUser has this flag
+    #      if commit:
+    #         User.save()
+    #         FacultyProfile.objects.create(user=user)  # link profile
+    #     return user
+def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data["password"])
+        user.is_faculty = True   # mark as faculty
+        if commit:
+            user.save()
+            FacultyProfile.objects.create(user=user)  # link profile
+        return user
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if password and confirm_password and password != confirm_password:
+            raise ValidationError("Passwords do not match")
+        return cleaned_data
+        #      # create faculty profile
+        #      FacultyProfile.objects.create(
+        #         user=user,
+        #         faculty_id=self.cleaned_data["faculty_id"],
+        #         department=self.cleaned_data["department"],
+        #         designation=self.cleaned_data["designation"],
+        #      )
+        #  return user
 
 class StudentLoginForm(forms.Form):
     username = forms.CharField(max_length=150)

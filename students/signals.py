@@ -12,6 +12,25 @@ def create_user_profile(sender, instance, created, **kwargs):
         elif instance.is_faculty:
             FacultyProfile.objects.create(user=instance)
 
+from .models import CustomUser, Faculty
+
+# @receiver(post_save, sender=CustomUser)
+# def create_faculty_profile(sender, instance, created, **kwargs):
+#     if created and instance.user_type == "faculty":
+#         Faculty.objects.create(user=instance)
+from .models import CustomUser, Student
+
+@receiver(post_save, sender=CustomUser)
+def create_faculty_profile(sender, instance, created, **kwargs):
+    if created and getattr(instance, "is_faculty", False):
+        # create a profile or do other actions
+        print("Faculty created:", instance.username)
+
+@receiver(post_save, sender=CustomUser)
+def create_student_profile(sender, instance, created, **kwargs):
+    if created and getattr(instance, "is_student", False):  # adjust user_type logic as per your model
+        Student.objects.create(user=instance)
+
 # students/views.py
 from django.shortcuts import redirect
 

@@ -65,11 +65,12 @@ from .models import MedicalReport
 
 
 
-from .models import Department, StudentProfile, FacultyProfile, Student
+from .models import Department, StudentProfile, FacultyProfile, Student, Faculty
 admin.site.register(Department)
 admin.site.register(StudentProfile)
 admin.site.register(FacultyProfile)
 admin.site.register(Student)
+admin.site.register(Faculty)
 from .models import Announcement
 
 admin.site.register(Announcement)

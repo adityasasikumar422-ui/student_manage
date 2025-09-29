@@ -65,7 +65,7 @@ def student_register(request):
         if form.is_valid():
              user = form.save()
              login(request, user)
-             return redirect("student_home")
+             return redirect("student_login")
         # if request.method == "POST":
         # username = request.POST['username']
         # password = request.POST['password']
@@ -78,35 +78,113 @@ def student_register(request):
         #     password=make_password(password),  # hash password
         #     user_type="Student"
         # )
-        return redirect("student_login")
+        # return redirect("student_login")
     else:
         form = StudentRegistrationForm()
     return render(request, "registration/student_register.html", {"form": form})
 
-# Faculty Registration View
+from .forms import FacultyRegistrationForm
+from students.models import CustomUser
+from django.contrib import messages
+# def faculty_register(request):
+#     if request.method == "POST":
+#         username = request.POST.get("username")
+#         password = request.POST.get("password")
+
+#         # if not username or not password:
+#         #     messages.error(request, "Both username and password are required.")
+#         #     return redirect("faculty_register")
+
+#         # if CustomUser.objects.filter(username=username).exists():
+#         #     messages.error(request, "Username already exists")
+#         #     return redirect("faculty_register")
+        
+#         user = CustomUser.objects.create_user(
+#              username=username,
+#              password=password,
+#         )
+#         # user.is_faculty = True   # 👈 mark as faculty
+#         # user.save()
+
+#         form = FacultyRegistrationForm(request.POST)
+#         if form.is_valid():
+#             # form.save()
+#             faculty = form.save(commit=False)
+#             password = form.cleaned_data.get("password")
+#             faculty.set_password(password)  # hash password
+#             # faculty.set_password(form.cleaned_data["password"])
+#             form.cleaned_data.get("password")
+#             faculty.is_staff = True         # if faculty should access admin
+#             faculty.is_active = True        # make sure user is active
+#             faculty.role = "faculty"        # if your model has a role field
+#             user.save()
+#             messages.success(request, "Faculty registered successfully! Please login.")
+#             return redirect("faculty_login")   # ✅ after successful registration
+#         else:
+#             messages.error(request, "Please correct the errors below.")
+#     else:
+#         form = FacultyRegistrationForm()
+    
+#     return render(request, "registration/faculty_register.html", {"form": form})
+
 def faculty_register(request):
     if request.method == "POST":
         form = FacultyRegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            user.is_faculty = True   # Custom field in CustomUser
-            user.save()
+            faculty = form.save(commit=False)
 
-            # Create FacultyProfile linked to user
-            FacultyProfile.objects.create(
-                user=user,
-                faculty_id=form.cleaned_data.get("faculty_id"),
-                department=form.cleaned_data.get("department"),
-                designation=form.cleaned_data.get("designation"),
-            )
+            # get password safely
+            password = form.cleaned_data.get("password")
+            faculty.set_password(password)  # hash password
 
-            messages.success(request, "Faculty registered successfully!")
-            login(request, user)  # Auto login
-            return redirect("index")
+            # set required fields
+            faculty.is_staff = True
+            faculty.is_active = True
+            faculty.role = "faculty"  # if you have a role field
+
+            faculty.save()
+            messages.success(request, "Faculty created successfully!")
+            return redirect("faculty_login")
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = FacultyRegistrationForm()
-
+    
     return render(request, "registration/faculty_register.html", {"form": form})
+# # Faculty Registration View
+# def faculty_register(request):
+#     if request.method == "POST":
+#         form = FacultyRegistrationForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             messages.success(request, "Faculty registered successfully ✅ You can now log in")
+#             return redirect("faculty_login")
+#         else:
+#             messages.error(request, "Registration failed. Please correct the errors ❌")
+#     else:
+#         form = FacultyRegistrationForm()
+
+#         return render(request, "registration/faculty_register.html", {"form": form})
+
+    #         user = form.save(commit=False)
+    #         user.is_faculty = True   # Custom field in CustomUser
+    #         user.save()
+
+    #         # Create FacultyProfile linked to user
+    #         FacultyProfile.objects.create(
+    #             user=user,
+    #             faculty_id=form.cleaned_data.get("faculty_id"),
+    #             department=form.cleaned_data.get("department"),
+    #             designation=form.cleaned_data.get("designation"),
+    #         )
+
+    #         messages.success(request, "Faculty registered successfully!")
+    #         login(request, user)  # Auto login
+    #         return redirect("index")
+    # else:
+    #     form = FacultyRegistrationForm()
+
+    # return render(request, "registration/faculty_register.html", {"form": form})
 
 
 from django.template.loader import get_template, TemplateDoesNotExist
@@ -246,30 +324,56 @@ def profile(request):
 #      return render(request, "faculty_login.html")
 from django.contrib.auth.hashers import check_password
 
+# def faculty_login(request):
+#      if request.method == "POST":
+#         username = request.POST.get("username")
+#         password = request.POST.get("password")
+#         # print(username)
+#         # print(password)
+#         # A = CustomUser.objects.filter(username=username).first()
+#         # print(A.password)
+#         # A.set_password("faculty123")
+#         # if check_password('faculty123', A.password):
+#         #    print("B")
+#         # user = authenticate(request, username=username, password='faculty123')
+#         # print(user)
+
+
+#         user = authenticate(request, username=username, password=password)
+        
+#         if user is not None:
+#             if user.is_faculty: 
+#             #  print("C")
+#              login(request, user)
+#              return redirect("faculty_home")   # redirect to faculty dashboard
+#         else:
+#              messages.error(request, "Invalid credentials")
+
+#      return render(request, "faculty_login.html")
+
 def faculty_login(request):
-     if request.method == "POST":
+    if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
-        print(username)
-        print(password)
-        A = CustomUser.objects.filter(username=username).first()
-        print(A.password)
-        A.set_password("faculty123")
-        if check_password('faculty123', A.password):
-           print("B")
-        user = authenticate(request, username=username, password='faculty123')
-        print(user)
-       
-        
+
+        if not username or not password:
+            messages.error(request, "Please enter both username and password")
+            return render(request, "faculty_login.html")
+
+        # Authenticate the user
+        user = authenticate(request, username=username, password=password)
+
         if user is not None:
-             print("C")
-             login(request, user)
-             return redirect("faculty_home")   # redirect to faculty dashboard
+            # Check if the user is a faculty
+            if getattr(user, "is_faculty", False):  # use getattr to avoid AttributeError
+                login(request, user)
+                return redirect("faculty_home")  # faculty dashboard
+            else:
+                messages.error(request, "You are not authorized as faculty")
         else:
-             messages.error(request, "Invalid credentials")
+            messages.error(request, "Invalid username or password")
 
-     return render(request, "faculty_login.html")
-
+    return render(request, "faculty_login.html")
 
 # def faculty_home(request):
 #     return render(request, "faculty_home.html")
@@ -688,10 +792,10 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import CustomUser, Student
 
-@receiver(post_save, sender=CustomUser)
-def create_student_profile(sender, instance, created, **kwargs):
-    if created and instance.user_type == "student":  # adjust user_type logic as per your model
-        Student.objects.create(user=instance)
+# @receiver(post_save, sender=CustomUser)
+# def create_student_profile(sender, instance, created, **kwargs):
+#     if created and instance.user_type == "student":  # adjust user_type logic as per your model
+#         Student.objects.create(user=instance)
 
 @login_required
 def student_home(request):
@@ -736,7 +840,7 @@ def bulk_upload_attendance(request):
 @login_required
 def student_announcements(request):
     announcements = Announcement.objects.all().order_by("-date_posted")
-    return render(request, "student_home/announcements.html", {"announcements": announcements})
+    return render(request, "student_home/myannouncements.html", {"announcements": announcements})
 
 
 @login_required
@@ -918,7 +1022,7 @@ from .forms import CourseForm, StudentDepartmentForm
 
 @login_required
 def add_course(request):
-    faculty_department = getattr(request.user, "faculty_profile", None).department  # assumes faculty profile has department
+    # faculty_department = getattr(request.user, "faculty_profile", None).department  # assumes faculty profile has department
     if request.method == "POST":
         form = CourseForm(request.POST)
         if form.is_valid():
@@ -1240,3 +1344,9 @@ def student_attendance(request):
 
     records = AttendanceTracker.objects.filter(student=request.user.student).order_by("-date")
     return render(request, "student_home/attendance_records.html", {"records": records})
+
+from .models import Student
+
+def student_list(request):
+    students = Student.objects.select_related("user").all()
+    return render(request, "student_list.html", {"students": students})

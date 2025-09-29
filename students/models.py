@@ -23,17 +23,27 @@ from django.utils import timezone
 class CustomUserManager(BaseUserManager):
     def create_user(self, username, password=None, **extra_fields):
         if not username:
-            raise ValueError("The Username must be set")
+            # raise ValueError("The Username must be set")
+            raise ValueError("A username must be provided")
         username = self.model.normalize_username(username)
         user = self.model(username=username, **extra_fields)
-        user.set_password(password)
+        if password:
+            user.set_password(password)
+        else:
+             user.set_unusable_password()
         user.save()
         return user
 
     def create_superuser(self, username, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        return self.create_user(username, password, **extra_fields)
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("Superuser must have is_staff=True.")
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser must have is_superuser=True.")
+
+        return self.create_user(username=username, password=password, **extra_fields)
+        # return self.create_user(username, password, **extra_fields)
 
 
 # USER_TYPE_CHOICES = (
@@ -147,7 +157,7 @@ class FacultyProfile(models.Model):
     # def __str__(self):
     #     return f"Faculty: {self.user.username}"
     def __str__(self):
-        return f"{self.user.username} ({self.department.name})"
+        return f"{self.user.username})"
 
 class Faculty(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
