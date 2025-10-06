@@ -49,29 +49,31 @@ class Meta:
 # # Student Registration Form
 # # ---------------------------
 class StudentRegistrationForm(UserRegisterForm):
+    class Meta(UserRegisterForm.Meta):
+        model = CustomUser
+        #  fields = UserRegisterForm.Meta.fields  # username, email, password1, password2
+        fields = ["username", "email", "password1", "password2"]
+
     # roll_number = forms.CharField(max_length=10, required=True)
     # course = forms.CharField(max_length=100, required=True)
     # student_number = forms.IntegerField(required=True)
     # field_of_study = forms.CharField(max_length=50, required=True)
     # gpa = forms.FloatField(required=False)
 
-    class Meta(UserRegisterForm.Meta):
-         model = CustomUser
-         fields = UserRegisterForm.Meta.fields  # username, email, password1, password2
 
-def save(self, commit=True):
-    user = super().save(commit=False)
-    user.is_student = True   # assuming your CustomUser has this flag
-    if commit:
-        user.save()
-             # create student & student profile
-        student = Student.objects.create(
-        user=user,
-        roll_no=self.cleaned_data["roll_no"],
-        course=self.cleaned_data["course"],
-        year=self.cleaned_data["year"]
-        )
-    return user
+# def save(self, commit=True):
+#     user = super().save(commit=False)
+#     user.is_student = True   # assuming your CustomUser has this flag
+#     if commit:
+#         user.save()
+#              # create student & student profile
+#         student = Student.objects.create(
+#         user=user,
+#         roll_no=self.cleaned_data["roll_no"],
+#         course=self.cleaned_data["course"],
+#         year=self.cleaned_data["year"]
+#         )
+#     return user
 
 
         #          student_number=self.cleaned_data["student_number"],
@@ -403,3 +405,15 @@ class AttendanceTrackerForm(forms.ModelForm):
             "date": forms.DateInput(attrs={"type": "date"}),
         }
 
+from .models import Grade
+
+class GradeForm(forms.ModelForm):
+    class Meta:
+        model = Grade
+        fields = ['student', 'subject', 'exam_name', 'grade']
+        widgets = {
+            'student': forms.Select(attrs={'class': 'form-control'}),
+            'subject': forms.Select(attrs={'class': 'form-control'}),
+            'exam_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Midterm'}),
+            'grade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'A, B, C...'}),
+        }

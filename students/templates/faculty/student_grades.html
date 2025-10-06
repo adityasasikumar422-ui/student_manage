@@ -2,34 +2,48 @@
 
 {% block content %}
 <div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>📊 Student Grades</h2>
-    <p>Faculty can add or view grades here.</p>
-    
-    <a href="{% url 'add_grade' %}" class="btn btn-success mb-3">➕ Add Grade</a>
-    
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Student</th>
-                <th>Course</th>
-                <th>Grade</th>
-                <th>Actions</th>
-            </tr>
+    <a href="{% url 'add_grade' %}" class="btn btn-success">➕ Add Grade</a>
+  </div>
+
+  <p class="text-muted">Faculty can add, edit, or view grades here.</p>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Exam</th>
+            <th>Date</th>
+            <th>Course</th>
+            <th>Grade</th>
+            <th>Actions</th>
+          </tr>
         </thead>
         <tbody>
-             {% for grade in grades %}
-      <tr>
-        <td>{{ grade.student.username }}</td>
-        <td>{{ grade.course.course_name }}</td>
-        <td>{{ grade.grade }}</td>
-        <td>
-          <a href="{% url 'edit_grade' grade.id %}" class="btn btn-primary btn-sm">✏️ Edit</a>
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="4">No grades assigned yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+          {% for grade in grades %}
+          <tr>
+            <td>{{ grade.student.username }}</td>
+            <td>{{ grade.subject.subject_name }}</td>
+            <td>{{ grade.exam_name }}</td>
+            <td>{{ grade.date|date:"d M Y" }}</td>
+            <td>{{ grade.course.course_name }}</td>
+            <td><span class="badge bg-info text-dark px-3 py-2">{{ grade.grade }}</span></td>
+            <td>
+              <a href="{% url 'edit_grade' grade.id %}" class="btn btn-sm btn-outline-primary">✏️ Edit</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-3 text-muted">No grades assigned yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock %}

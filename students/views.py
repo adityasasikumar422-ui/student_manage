@@ -27,7 +27,7 @@ from .forms import StudentProfileForm
 
 
 
-CustomUser = get_user_model()
+# CustomUser = get_user_model()
 
 # Student Registration View
 # def student_register(request):
@@ -58,14 +58,37 @@ CustomUser = get_user_model()
 #         form = StudentRegistrationForm()
 
 #     return render(request, "registration/student_register.html", {"form": form})
-from django.contrib.auth.hashers import make_password
+# from django.contrib.auth.hashers import make_password
+from students.models import CustomUser
+from django.contrib import messages
 def student_register(request):
     if request.method == "POST":
         form = StudentRegistrationForm(request.POST)
         if form.is_valid():
-             user = form.save()
-             login(request, user)
-             return redirect("student_login")
+            student = form.save(commit=False)
+
+            # get password safely
+            password = form.cleaned_data.get("password1")
+            student.set_password(password)
+
+            # set required fields
+            student.is_student = True
+            student.is_active = True
+            student.user_type = "student"  # fixed role
+
+            student.save()
+            messages.success(request, "Student created successfully!")
+            return redirect("student_login")
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = StudentRegistrationForm()
+    
+    return render(request, "registration/student_register.html", {"form": form})
+ 
+            #  user = form.save()
+            #  login(request, user)
+            #  return redirect("student_login")
         # if request.method == "POST":
         # username = request.POST['username']
         # password = request.POST['password']
@@ -79,13 +102,13 @@ def student_register(request):
         #     user_type="Student"
         # )
         # return redirect("student_login")
-    else:
-        form = StudentRegistrationForm()
-    return render(request, "registration/student_register.html", {"form": form})
+    # else:
+    #     form = StudentRegistrationForm()
+    # return render(request, "registration/student_register.html", {"form": form})
 
-from .forms import FacultyRegistrationForm
-from students.models import CustomUser
-from django.contrib import messages
+# from .forms import FacultyRegistrationForm
+# from students.models import CustomUser
+# from django.contrib import messages
 # def faculty_register(request):
 #     if request.method == "POST":
 #         username = request.POST.get("username")
@@ -129,18 +152,22 @@ from django.contrib import messages
 
 def faculty_register(request):
     if request.method == "POST":
+        print(request.POST)
         form = FacultyRegistrationForm(request.POST)
         if form.is_valid():
+            print("form is valid")
             faculty = form.save(commit=False)
 
             # get password safely
-            password = form.cleaned_data.get("password")
+            password = form.cleaned_data.get("password1")
+            print(password)
             faculty.set_password(password)  # hash password
 
             # set required fields
+            faculty.is_faculty = True
             faculty.is_staff = True
             faculty.is_active = True
-            faculty.role = "faculty"  # if you have a role field
+            faculty.user_type = "faculty"  # if you have a role field
 
             faculty.save()
             messages.success(request, "Faculty created successfully!")
@@ -150,7 +177,7 @@ def faculty_register(request):
     else:
         form = FacultyRegistrationForm()
     
-    return render(request, "registration/faculty_register.html", {"form": form})
+    return render(request, "registration/faculty_register.html", {"form":form})
 # # Faculty Registration View
 # def faculty_register(request):
 #     if request.method == "POST":
@@ -237,23 +264,47 @@ def user_login(request):
 #     return render(request, "student_login.html")
 # Student login
 def student_login(request):
-    print("Hello World")
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
 
+        if not username or not password:
+            messages.error(request, "Please enter both username and password")
+            return render(request, "student_login.html")
+
+        # Authenticate the user
         user = authenticate(request, username=username, password=password)
 
-        if user is not None and getattr(user, "is_student", False):
-            login(request, user)
-            return redirect("student_home")   # redirect to student dashboard
+        if user is not None:
+            # Check if the user is a student
+            if getattr(user, "is_student", False):  # use getattr to avoid AttributeError
+                login(request, user)
+                return redirect("student_home")  # student dashboard
+            else:
+                messages.error(request, "You are not authorized as student")
         else:
-            messages.error(request, "Invalid student credentials")
-            return redirect("student_login")
-            # return render(request, "student_login.html")  # back to login form
+            messages.error(request, "Invalid username or password")
+
+    return render(request, "student_login.html")
+
+# def student_login(request):
+#     print("Hello World")
+#     if request.method == "POST":
+#         username = request.POST.get("username")
+#         password = request.POST.get("password")
+
+#         user = authenticate(request, username=username, password=password)
+
+#         if user is not None and getattr(user, "is_student", False):
+#             login(request, user)
+#             return redirect("student_home")   # redirect to student dashboard
+#         else:
+#             messages.error(request, "Invalid student credentials")
+#             return redirect("student_login")
+#             # return render(request, "student_login.html")  # back to login form
 
 
-    return render(request, "student_login.html")  # when GET request
+#     return render(request, "student_login.html")  # when GET request
 from .models import StudentCourseEnrollment
 def student_home(request):
     enrollment = StudentCourseEnrollment.objects.filter(student=request.user).first()
@@ -270,11 +321,17 @@ def student_home(request):
 
 # Show student's courses
 def my_courses(request):
-    student = request.user
+    # student = request.user
+    user = request.user 
+
+    # Step 2: Get the Student object linked to this user
+    student = get_object_or_404(Student, user=user)
     # enrollment = StudentCourseEnrollment.objects.filter(student=request.user).first()
     enrollments = StudentCourseEnrollment.objects.filter(student=student)
     # return render(request, "templates/my_courses.html", {"enrollment": enrollment})
     # courses = request.user.courses_enrolled.all()
+    student = Student.objects.get(user=request.user)
+    courses = student.courses.all()   # if ManyToManyField
     courses = [enrollment.course for enrollment in enrollments]
     courses = Course.objects.filter(faculty=request.user)
     try:
@@ -766,8 +823,8 @@ from .forms import AnnouncementForm
 @login_required
 def announcement(request):
     # if request.user.user_type != "faculty":
-    if request.user.is_staff:
-        return redirect("faculty_home")  # block students from creating announcements
+    # if request.user.is_faculty:
+    #      return redirect("announcements")  # block students from creating announcements
 
     if request.method == "POST":
         form = AnnouncementForm(request.POST)
@@ -780,7 +837,8 @@ def announcement(request):
         form = AnnouncementForm()
 
     announcements = Announcement.objects.filter(posted_by=request.user).order_by("-date_posted")
-    return render(request, "faculty/announcement.html", {"form": form, "announcements": announcements})
+    
+    return render(request, "faculty/announcements.html", {"form": form, "announcements": announcements})
 
 # from .models import StudentAnnouncement
 
@@ -851,28 +909,107 @@ def manage_courses(request):
 def upload_assignments(request):
     return render(request, "faculty/upload_assignments.html")
 
+from .models import Grade
+from .forms import GradeForm
+
 def student_grades(request):
     grades = Grade.objects.select_related("student", "course").all()
-    return render(request, "faculty/student_grades.html", {"grades": grades})
+    
+    if request.method == 'POST':
+        form = GradeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('student_grades')
+    else:
+        form = GradeForm()
+    return render(request, 'faculty/student_grades.html', {'form': form, 'grades': grades})
+    # return render(request, "faculty/student_grades.html", {"grades": grades})
 
 from .models import Attendance
 from .forms import AttendanceForm
 
 def attendance_records(request):
     if request.method == 'POST':
-        form = AttendanceForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('attendance_records')  # reload page after save
-    else:
-        form = AttendanceForm()
+        student_name = request.POST.get("student_name")
+        student_username = request.POST.get("student_username")
+        date = request.POST.get("date")
+        status = request.POST.get("status")
+    # if student_username and student_name and date and status:
+        Attendance.objects.create(
+            student_name=student_name,
+            student_username=student_username,
+            date=date,
+            status=status,
+        )
+        # form = AttendanceForm(request.POST)
+        # if form.is_valid():
+            # form.save()
+
+        return redirect('attendance_records')  # reload page after save
+    # else:
+    #     form = AttendanceForm()
+
+    # Filtering logic
+    attendance_records = Attendance.objects.all().order_by('-date')
+    student_name = request.GET.get("student_name")
+    student_username = request.GET.get("student_username")
+    date = request.GET.get("date")
+
+    if student_name:
+        attendance_records = attendance_records.filter(student_name__icontains=student_name)
+    if student_username:
+        attendance_records = attendance_records.filter(student_username__icontains=student_username)
+    if date:
+        attendance_records = attendance_records.filter(date=date)
 
     records = Attendance.objects.all().order_by('-date')
     # return render(request, "faculty/attendance_records.html", {'form': form},{'records': records})
     return render(request, 'faculty/attendance_records.html', {
-        'form': form,
         'records': records
     })
+
+import openpyxl
+from django.http import HttpResponse
+
+def export_attendance_excel(request):
+    student_name = request.GET.get("student_name")
+    student_username = request.GET.get("student_username")
+    date = request.GET.get("date")
+
+    # Apply filters
+    records = Attendance.objects.all().order_by('-date')
+    if student_name:
+        records = records.filter(student_name__icontains=student_name)
+    if student_username:
+        records = records.filter(student_username__icontains=student_username)
+    if date:
+        records = records.filter(date=date)
+
+    # Create Excel workbook
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Attendance Records"
+
+    # Headers
+    sheet.append(["Student Username", "Student Name", "Date", "Status"])
+
+    # Data rows
+    for record in records:
+        sheet.append([
+            record.student_username,
+            record.student_name,
+            record.date.strftime('%Y-%m-%d'),
+            record.status
+        ])
+
+    # HTTP Response
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
+    response['Content-Disposition'] = 'attachment; filename=Attendance_Records.xlsx'
+    workbook.save(response)
+    return response
+
 @login_required
 def faculty_profile(request):
     return render(request, "faculty/faculty_profile.html")
@@ -1019,22 +1156,87 @@ from .forms import CourseForm
 
 from .models import Department, Course, StudentDepartment
 from .forms import CourseForm, StudentDepartmentForm
-
+from .models import Faculty
 @login_required
-def add_course(request):
-    # faculty_department = getattr(request.user, "faculty_profile", None).department  # assumes faculty profile has department
+def add_course(request, course_id=None):
+    # If course_id is passed → edit existing course
+    if course_id:
+        course = get_object_or_404(Course, id=course_id)
+    else:
+        course = None  # For adding new course
+
     if request.method == "POST":
-        form = CourseForm(request.POST)
+        form = CourseForm(request.POST, instance=course)
         if form.is_valid():
             course = form.save(commit=False)
+
+            # Get faculty profile (if applicable)
+            faculty_profile = getattr(request.user, "faculty_profile", None)
+            if faculty_profile is None:
+                messages.error(request, "No faculty profile found for this user.")
+                return redirect("manage_courses")
+
+            # Assign logged-in faculty and department
             course.faculty = request.user
-            course.department = faculty_profile.department  
+            course.department = faculty_profile.department
+
             course.save()
-            messages.success(request, "Course added successfully!")
+            messages.success(
+                request,
+                "Course updated successfully!" if course_id else "Course added successfully!"
+            )
             return redirect("manage_courses")
     else:
-        form = CourseForm()
-    return render(request, "faculty/add_course.html", {"form": form, "title": "Add New Course"})
+        form = CourseForm(instance=course)
+
+    return render(
+        request,
+        "faculty/add_course.html",
+        {
+            "form": form,
+            "title": "Edit Course" if course_id else "Add New Course",
+            "course": course,
+        },
+    )
+# def add_course(request, course_id):
+#     course = get_object_or_404(Course, id=course_id)
+
+#     if request.method == "POST":
+#         form = CourseForm(request.POST, instance=course)
+#         if form.is_valid():
+#             course = form.save(commit=False)
+
+#             # Get faculty profile from user
+#             faculty_profile = getattr(request.user, "faculty_profile", None)
+
+#             if faculty_profile is None:
+#                 messages.error(request, "No faculty profile found for this user.")
+#                 return redirect("manage_courses")
+
+#             course.faculty = request.user
+#             course.department = faculty_profile.department  # ✅ now works
+
+#             course.save()
+#             messages.success(request, "Course added successfully!")
+#             return redirect("manage_courses")
+#     else:
+#         form = CourseForm(instance=course)
+
+#     return render(request, "faculty/add_course.html", {"form": form, "title": "Add New Course", "course": course})
+# # def add_course(request):
+#     # faculty_department = getattr(request.user, "faculty_profile", None).department  # assumes faculty profile has department
+#     if request.method == "POST":
+#         form = CourseForm(request.POST)
+#         if form.is_valid():
+#             course = form.save(commit=False)
+#             course.faculty = request.user
+#             course.department = faculty_profile.department  
+#             course.save()
+#             messages.success(request, "Course added successfully!")
+#             return redirect("manage_courses")
+#     else:
+#         form = CourseForm()
+#     return render(request, "faculty/add_course.html", {"form": form, "title": "Add New Course"})
     # return render(request, "faculty/add_course.html", {"form": form, "title": "Add New Course"})
 
 @login_required
@@ -1087,7 +1289,8 @@ def enrolled_subjects(request):
     subjects = Subject.objects.all()
     # enrolled = request.user.enrolled_subjects.all()
     if hasattr(request.user, "student"):
-        enrolled = request.user.student.enrolled_subjects.all()
+        enrolled = request.user.student.courses.all()
+        # enrolled = request.user.student.enrolled_subjects.all()
     else:
         enrolled = []
     return render(request, "student_home/enrolled_subjects.html", {
@@ -1096,11 +1299,11 @@ def enrolled_subjects(request):
     })
 
 # Add subject to student
-def add_subject(request, subject_id):
-    subject = get_object_or_404(Subject, id=subject_id)
-    subject.students.add(request.user)
-    messages.success(request, f"{subject.name} added to your subjects.")
-    return redirect("enrolled_subjects")
+# def add_subject(request, subject_id):
+#     subject = get_object_or_404(Subject, id=subject_id)
+#     subject.students.add(request.user)
+#     messages.success(request, f"{subject.name} added to your subjects.")
+#     return redirect("enrolled_subjects")
 
 # Remove subject from student
 def remove_subject(request, subject_id):
@@ -1219,21 +1422,39 @@ from .models import Subject
 
 from django.http import HttpResponseForbidden
 
-def add_subject(request):
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Course, Subject
+from django.contrib import messages
+
+def add_subject(request, subject_id):
+    course = get_object_or_404(Course, id=subject_id)
     if request.method == "POST":
-        form = SubjectForm(request.POST)
-        if form.is_valid():
-            subject = form.save(commit=False)
-            form.save()
-            messages.success(request, "Subject added successfully.")
-            if subject.course.faculty != request.user:
-                return HttpResponseForbidden("You can't add subjects to this course.")
-            subject.save()
-            return redirect("manage_courses")  # Faculty's subject management page
-    else:
-        form = SubjectForm()
-        form.fields['course'].queryset = Course.objects.filter(faculty=request.user)
-    return render(request, "faculty/add_subject.html", {"form": form})
+        subject_name = request.POST.get("subject_name")
+
+        if subject_name:
+            Subject.objects.create(subject_name=subject_name, course=course)  # ✅ assign course
+            messages.success(request, f"Subject '{subject_name}' added to {course.course_name}")
+            return redirect("manage_courses", subject_id=course.id)
+        else:
+            messages.error(request, "Subject name cannot be empty")
+
+    return render(request, "faculty/add_subject.html", {"course": course})
+  
+
+    #     form = SubjectForm(request.POST)
+    #     if form.is_valid():
+    #         subject = form.save(commit=False)
+    #         # form.save()
+    #         # messages.success(request, "Subject added successfully.")
+    #         if subject.course.faculty != request.user:
+    #             return HttpResponseForbidden("You can't add subjects to this course.")
+            
+    #         subject.save()
+    #         return redirect("manage_courses")  # Faculty's subject management page
+    # else:
+    #     form = SubjectForm()
+    #     form.fields['course'].queryset = Course.objects.filter(faculty=request.user)
+    # return render(request, "faculty/add_subject.html", {"form": form})
 
 def student_subjects(request):
     subjects = request.user.subjects.all()
@@ -1248,32 +1469,81 @@ User = get_user_model()
 def faculty_grades(request):
     grades = Grade.objects.all()
     return render(request, "faculty_grades.html", {"grades": grades})
-
+from .models import Grade, CustomUser, Course, Subject
 
 def add_grade(request):
+    students = CustomUser.objects.filter(is_student=True)
+    courses = Course.objects.all()
+    subjects = Subject.objects.all()  # ✅ define subjects outside any if block
+
     if request.method == "POST":
         student_id = request.POST.get("student")
         course_id = request.POST.get("course")
+        subject_name = request.POST.get("subject")  # ✅ typeable field
+        exam_name = request.POST.get("exam_name")
         grade_value = request.POST.get("grade")
+        date = request.POST.get("date")
 
-        student = get_object_or_404(User, id=student_id)
-        course = get_object_or_404(Course, id=course_id)
+        # ✅ Get or create subject (since it's typeable)
+        subject, _ = Subject.objects.get_or_create(subject_name=subject_name)
 
-        Grade.objects.create(student=student, course=course, grade=grade_value)
+        Grade.objects.create(
+            student_id=student_id,
+            course_id=course_id,
+            subject=subject,
+            exam_name=exam_name,
+            grade=grade_value,
+            date=date,
+        )
+
+        messages.success(request, "✅ Grade added successfully!")
         return redirect("student_grades")
 
-    students = User.objects.filter(is_student=True)  # adjust if you have role field
-    courses = Course.objects.all()
-    return render(request, "faculty/add_grade.html", {"students": students, "courses": courses})
+    return render(
+        request,
+        "faculty/add_grade.html",
+        {
+            "students": students,
+            "courses": courses,
+            "subjects": subjects,  # ✅ always passed to template
+        },
+    )
+# def add_grade(request):
+#     if request.method == "POST":
+#         student_id = request.POST.get("student")
+#         course_id = request.POST.get("course")
+#         grade_value = request.POST.get("grade")
+#         exam_name = request.POST.get("exam_name")
+#         subject_id = request.POST.get("subject")
+#         date = request.POST.get("date")
+
+#         # student = get_object_or_404(User, id=student_id)
+#         # course = get_object_or_404(Course, id=course_id)
+#         students = CustomUser.objects.filter(user_type='student')
+#         courses = Course.objects.all()
+#         subjects = Subject.objects.all()
+
+#         Grade.objects.create(student=student, course=course, grade=grade_value, subject_id=subject_id,  exam_name=exam_name, date=date)
+#         return redirect("student_grades")
+
+#     students = User.objects.filter(is_student=True)  # adjust if you have role field
+#     courses = Course.objects.all()
+#     return render(request, "faculty/add_grade.html", {"students": students, "courses": courses, "subjects": subjects})
 
 
 def edit_grade(request, grade_id):
     grade = get_object_or_404(Grade, id=grade_id)
+    students = CustomUser.objects.filter(is_student=True)
+    courses = Course.objects.all()
+    subjects = Subject.objects.all()
 
     if request.method == "POST":
         student_id = request.POST.get("student")
         course_id = request.POST.get("course")
         grade_value = request.POST.get("grade")
+        grade.subject_id = request.POST.get("subject")
+        grade.exam_name = request.POST.get("exam_name")
+        grade.date = request.POST.get("date")
 
         grade.student = get_object_or_404(User, id=student_id)
         grade.course = get_object_or_404(Course, id=course_id)
@@ -1281,28 +1551,34 @@ def edit_grade(request, grade_id):
         grade.save()
         return redirect("student_grades")
 
-    students = User.objects.filter(is_student=True)
-    courses = Course.objects.all()
-    return render(request, "faculty/edit_grade.html", {"grade": grade, "students": students, "courses": courses})
+    # students = User.objects.filter(is_student=True)
+    # courses = Course.objects.all()
+    return render(request, "faculty/edit_grade.html", {"grade": grade, "students": students, "courses": courses, "subjects": subjects})
 
 from .models import AcademicPerformance, Student
 from .forms import AcademicPerformanceForm
 
 @login_required
 def update_performance(request, student_id):
-    if not request.user.is_staff:  # only faculty
-        return HttpResponseForbidden("Only faculty can update performance")
+    # if not request.user.is_staff:  # only faculty
+    #     return HttpResponseForbidden("Only faculty can update performance")
 
     student = get_object_or_404(Student, id=student_id)
     performance, created = AcademicPerformance.objects.get_or_create(student=student)
 
     if request.method == "POST":
-        form = AcademicPerformanceForm(request.POST, instance=performance)
-        if form.is_valid():
-            form.save()
-            return redirect(request, "faculty/update_performance", student_id=student.id)
+        marks = request.POST.get("marks")
+        student.performance = marks   # example field
+        student.save()
+        messages.success(request, f"Performance updated for {student.user.username}")
+        return redirect("faculty_home")
+        # form = AcademicPerformanceForm(request.POST, instance=performance)
+        # if form.is_valid():
+            # form.save()
+            # return redirect(request, "faculty/update_performance", student_id=student.id)
     else:
-        form = AcademicPerformanceForm(instance=performance)
+        form = AcademicPerformanceForm()
+        # form = AcademicPerformanceForm(instance=performance)
 
     return render(
         request,

@@ -52,21 +52,23 @@ urlpatterns = [
   path('medical-reports/', views.student_medical_reports, name='medical_reports'),
   path("courses/enroll/<int:course_id>/", views.enroll_course, name="enroll_course"),
   path("my-enrolled-courses/", views.my_enrolled_courses, name="my_enrolled_courses"),
-  path("add-subject/", views.add_subject, name="add_subject"),
+  path("course/<int:course_id>/add-subject/", views.add_subject, name="add_subject"),
   path("my-subjects/", views.student_subjects, name="student_subjects"),
   path("enrolled_subjects/", views.enrolled_subjects, name="enrolled_subjects"),
   path("add_subject/<int:subject_id>/", views.add_subject, name="add_subject"),
   path("remove_subject/<int:subject_id>/", views.remove_subject, name="remove_subject"),
-  path("faculty/grades/add/", views.add_grade, name="add_grade"),
+  path("faculty/grades/add/<int:course_id>/", views.add_grade, name="add_grade"),
   path("faculty/grades/edit/<int:grade_id>/", views.edit_grade, name="edit_grade"),
   path("student/choose-department/", views.choose_department, name="choose_department"),
   path("faculty/announcements/", views.announcement, name="announcements"),
   path("student/announcements/", views.student_announcements, name="student_announcements"),
   # path("faculty/performance/<int:student_id>/", views.update_performance, name="update_performance"),
   path("faculty/performance/", views.update_performance, name="update_performance"),
-  path("student/performance/", views.student_performance, name="student_performance"),
+  path("student/performance/<int:student_id>/", views.student_performance, name="student_performance"),
   path("faculty/attendance-tracker/", views.faculty_attendance_tracker, name="faculty_attendance_tracker"),
   path("student/attendance/", views.student_attendance, name="student_attendance"),
+  path('attendance/export/', views.export_attendance_excel, name='export_attendance_excel'),
+  
 
   
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

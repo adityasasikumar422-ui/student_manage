@@ -28,7 +28,16 @@
                 <a href="{% url 'delete_course' course.pk %}" class="btn btn-danger"
                    onclick="return confirm('Are you sure you want to delete this course?');">Delete</a>
             </td>
+            {% for course in courses %}
+            <tr>
+            <td>{{ course.course_name }}</td>
+            <td>
+            <a href="{% url 'add_subject' course.id %}" class="btn btn-primary">
+            Add Subject
+        </a>
+        </td>
             </tr>
+{% endfor %}
             {% empty %}
             <tr><td colspan="4">No courses added yet.</td></tr>
             {% endfor %}

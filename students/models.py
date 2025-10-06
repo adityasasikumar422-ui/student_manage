@@ -20,32 +20,46 @@ from django.utils import timezone
     # is_student = models.BooleanField(default=False)
     # is_faculty = models.BooleanField(default=False)
 
+# class CustomUserManager(BaseUserManager):
+#     def create_user(self, username, password=None, **extra_fields):
+#         if not username:
+#             # raise ValueError("The Username must be set")
+#             raise ValueError("A username must be provided")
+#         username = self.model.normalize_username(username)
+    #     user = self.model(username=username, **extra_fields)
+    #     if password:
+    #         user.set_password(password)
+    #     else:
+    #          user.set_unusable_password()
+    #     user.save()
+    #     return user
+
+    # def create_superuser(self, username, password=None, **extra_fields):
+    #     extra_fields.setdefault("is_staff", True)
+    #     extra_fields.setdefault("is_superuser", True)
+    #     if extra_fields.get("is_staff") is not True:
+    #         raise ValueError("Superuser must have is_staff=True.")
+    #     if extra_fields.get("is_superuser") is not True:
+    #         raise ValueError("Superuser must have is_superuser=True.")
+
+    #     return self.create_user(username=username, password=password, **extra_fields)
+    #     # return self.create_user(username, password, **extra_fields)
+
 class CustomUserManager(BaseUserManager):
     def create_user(self, username, password=None, **extra_fields):
         if not username:
-            # raise ValueError("The Username must be set")
-            raise ValueError("A username must be provided")
+            raise ValueError("The Username must be set")
         username = self.model.normalize_username(username)
         user = self.model(username=username, **extra_fields)
-        if password:
-            user.set_password(password)
-        else:
-             user.set_unusable_password()
+        user.set_password(password)
         user.save()
         return user
 
     def create_superuser(self, username, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        if extra_fields.get("is_staff") is not True:
-            raise ValueError("Superuser must have is_staff=True.")
-        if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Superuser must have is_superuser=True.")
-
-        return self.create_user(username=username, password=password, **extra_fields)
-        # return self.create_user(username, password, **extra_fields)
-
-
+        return self.create_user(username, password, **extra_fields)
+    
 # USER_TYPE_CHOICES = (
 #     ('student', 'Student'),
 #     ('faculty', 'Faculty'),
@@ -68,10 +82,14 @@ class Department(models.Model):
 
     def __str__(self):
         return self.name
-    
+USER_TYPE_CHOICES = (
+        ('student', 'Student'),
+        ('faculty', 'Faculty'),
+)
+
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=150, unique=True)
-    # user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES, default='student')
+    user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES, default='student')
     is_student = models.BooleanField(default=False)
     is_faculty = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -145,7 +163,7 @@ class FacultyProfile(models.Model):
     employee_id = models.CharField(max_length=10,blank=True, null=True)
     # department = models.CharField(max_length=100, blank=True, null=True)
     # department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name="faculty_members")
-    # department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
     designation = models.CharField(max_length=50, blank=True, null=True)
     degree = models.CharField(max_length=100, blank=True)
     rank = models.CharField(max_length=20, blank=True)
@@ -157,7 +175,7 @@ class FacultyProfile(models.Model):
     # def __str__(self):
     #     return f"Faculty: {self.user.username}"
     def __str__(self):
-        return f"{self.user.username})"
+        return f"{self.user.username}"
 
 class Faculty(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
@@ -168,13 +186,13 @@ class Faculty(models.Model):
         return self.user.get_full_name()
 
 
-class Student(models.Model):
-    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
-    roll_no = models.CharField(max_length=50, unique=True)
-    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE)
+# class Student(models.Model):
+#     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
+#     roll_no = models.CharField(max_length=50, unique=True)
+#     faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE)
 
-    def __str__(self):
-        return f"{self.roll_no} - {self.user.get_full_name()}"
+#     def __str__(self):
+#         return f"{self.roll_no} - {self.user.get_full_name()}"
 
 
 
@@ -200,6 +218,8 @@ class Course(models.Model):
     def __str__(self):
         return f"{self.course_code} - {self.course_name}"
   
+    def __str__(self):
+        return self.course_name
 
     def __str__(self):
         return self.name
@@ -227,10 +247,12 @@ class Subject(models.Model):
     subject_code = models.CharField(max_length=20, unique=True)
     subject_name = models.CharField(max_length=255)
     enrolled_subjects = models.ManyToManyField("Subject", related_name="enrolled_students", blank=True)
-    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name="student_profile")
-    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subjects", blank=True)
+    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name="student_profile", null=True, blank=True)
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subjects",null=True, blank=True)
     # subject_type = models.CharField(max_length=10, choices=SUBJECT_TYPES, default="core")
 
+    def __str__(self):
+        return f"{self.subject_name} ({self.course.course_name})"
     def __str__(self):
         return f"{self.name} ({self.subject_type})"
     def __str__(self):
@@ -275,14 +297,21 @@ class StudentSubjectEnrollment(models.Model):
 #Create your models here.
 class Student(models.Model):
     # user = models.OneToOneField(User, on_delete=models.CASCADE)
-    student_number = models.PositiveIntegerField()
+    student_number = models.PositiveIntegerField(null=True, blank=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True)
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
     email = models.EmailField(max_length=100)
     field_of_study = models.CharField(max_length=50)
-    gpa = models.FloatField()
+    gpa = models.FloatField(null=True, blank=True)
     photo = models.ImageField(upload_to='student_photos/', null=True, blank=True)
+    courses = models.ManyToManyField(Course, blank=True, related_name="students")
+    performance = models.CharField(
+        max_length=100, 
+        null=True, 
+        blank=True,
+        help_text="Enter performance remarks (e.g., Excellent, Average, 85%)"
+    )
     # subjects = models.ManyToManyField(Subject, blank=True, related_name="students")
     # courses = models.ManyToManyField(Course, blank=True, related_name="students")
 
@@ -414,14 +443,15 @@ class AcademicPerformance(models.Model):
 class Attendance(models.Model):
     # student = models.ForeignKey(CustomUser, on_delete=models.CASCADE, limit_choices_to={'user_type': 'student'})
     # subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
-    student = models.ForeignKey("students.Student", on_delete=models.CASCADE)  # ✅ FK
+    student = models.ForeignKey("students.Student", on_delete=models.CASCADE, null=True, blank=True)  # ✅ FK
     subject = models.ForeignKey("students.Subject", on_delete=models.CASCADE, null=True, blank=True)
-    student_name = models.CharField(max_length=100)
+    student_name = models.CharField(max_length=100, null=True, blank=True)
     date = models.DateField(default=timezone.now, editable=True)
+    student_username = models.CharField(max_length=100, null=True, blank=True)
     # faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, null=True)
     # date = models.DateField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=[("Present", "Present"), ("Absent", "Absent"), ("Medical", "Medical")])
-    marked_by = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="attendance_marked")
+    # marked_by = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="attendance_marked", null=True, blank=True)
 
     def __str__(self):
         return f"{self.student} - {self.date} - {self.status}"
@@ -441,9 +471,9 @@ class Attendance(models.Model):
 
 class MedicalReport(models.Model):
     # student = models.ForeignKey(CustomUser, on_delete=models.CASCADE, limit_choices_to={'user_type': 'student'})
-    student = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='medical_reports'
-    )
+    # student = models.ForeignKey(
+    #     User, on_delete=models.CASCADE, related_name='medical_reports'
+    # )
     student = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='medical_reports')
     title = models.CharField(max_length=255, null=True, blank=True)
     file = models.FileField(upload_to="medical_reports/")
@@ -479,11 +509,15 @@ class Grade(models.Model):
         related_name="grades"
     )
     grade = models.CharField(max_length=5)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, null=True, blank=True)
+    exam_name = models.CharField(max_length=100, null=True, blank=True)
+    date = models.DateField(auto_now_add=True, null=True, blank=True)
 
     def __str__(self):
         return f"{self.student.username} - {self.course.course_name}: {self.grade}"
 
-
+    def __str__(self):
+        return f"{self.student.name} - {self.subject.name} ({self.exam_name})"
 
 class AttendanceTracker(models.Model):
     STATUS_CHOICES = [

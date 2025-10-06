@@ -1,12 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="container mt-4">
-  <h2>Add Subject for Student</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-success">Add Subject</button>
-    <a href="{% url 'faculty_home' %}" class="btn btn-secondary">Cancel</a>
-  </form>
-</div>
+<h2>Add Subject for {{ course.course_name }}</h2>
+
+<form method="POST">
+  {% csrf_token %}
+  <input type="text" name="subject_name" placeholder="Enter subject name" required>
+  <button type="submit">Add Subject</button>
+</form>
+
+{% if messages %}
+  <ul>
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
 {% endblock %}

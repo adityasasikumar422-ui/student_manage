@@ -41,4 +41,8 @@
 
 <a href="{% url 'download_attendance' %}">Download Excel</a>
 </div>
+      <a href="{% url 'export_attendance_excel' %}?student_name={{ request.GET.student_name }}&student_username={{ request.GET.student_username }}&date={{ request.GET.date }}" class="btn btn-outline-success mt-3">
+      ⬇️ Download Excel
+    </a>
+  </form>
 {% endblock %}
